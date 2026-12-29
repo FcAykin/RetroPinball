@@ -1,1144 +1,214 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Klasik Retro Neon Pinball</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600;700&display=swap');
-
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: none;
-        }
-
-        body {
-            background-color: #06060f;
-            background-image:
-                radial-gradient(circle at 50% 0%, #1b1042 0%, #06060f 65%),
-                linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px, 28px 28px;
-            font-family: 'Inter', sans-serif;
-            color: #f8fafc;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            height: 100vh;
-            width: 100vw;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .font-arcade { font-family: 'Orbitron', monospace; }
-        .neon-cyan { text-shadow: 0 0 8px rgba(34, 211, 238, 0.85), 0 0 18px rgba(34, 211, 238, 0.4); }
-        .neon-pink { text-shadow: 0 0 8px rgba(244, 114, 182, 0.85), 0 0 18px rgba(244, 114, 182, 0.4); }
-        .neon-amber { text-shadow: 0 0 8px rgba(251, 191, 36, 0.85), 0 0 18px rgba(251, 191, 36, 0.4); }
-
-        .cabinet-frame {
-            box-shadow:
-                0 0 28px rgba(34, 211, 238, 0.28),
-                inset 0 0 24px rgba(0, 0, 0, 0.92),
-                0 22px 55px rgba(0, 0, 0, 0.88);
-            border: 3px solid #22d3ee;
-        }
-
-        canvas {
-            display: block;
-            background: #0b0b18;
-            border-radius: 12px;
-        }
-
-        .arcade-btn {
-            background: linear-gradient(180deg, #ec4899 0%, #be185d 100%);
-            box-shadow: 0 4px 0 #831843, 0 0 16px rgba(236, 72, 153, 0.5);
-            transition: transform 0.08s ease, box-shadow 0.08s ease;
-        }
-        .arcade-btn:active {
-            transform: translateY(3px);
-            box-shadow: 0 1px 0 #831843, 0 0 8px rgba(236, 72, 153, 0.5);
-        }
-
-        .control-pill {
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(34, 211, 238, 0.35);
-            backdrop-filter: blur(4px);
-        }
-
-        .touch-pad {
-            background: rgba(34, 211, 238, 0.09);
-            border: 1px solid rgba(34, 211, 238, 0.3);
-            transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
-        }
-        .touch-pad:active, .touch-pad.active {
-            background: rgba(34, 211, 238, 0.28);
-            border-color: rgba(34, 211, 238, 0.9);
-            transform: scale(0.97);
-        }
-
-        .touch-pad-pink {
-            background: rgba(236, 72, 153, 0.14);
-            border: 1px solid rgba(236, 72, 153, 0.4);
-            transition: background 0.08s ease, border-color 0.08s ease, transform 0.08s ease;
-        }
-        .touch-pad-pink:active, .touch-pad-pink.active {
-            background: rgba(236, 72, 153, 0.38);
-            border-color: rgba(236, 72, 153, 0.95);
-            transform: scale(0.97);
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#120c1f">
+<title>FC AYKIN | Oyun Merkezi</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b0714;
+  --card-bg: linear-gradient(145deg, #181126, #0f0a1a);
+  --line: #2e1d4a;
+  --accent: #a855f7;
+  --btn-bg: linear-gradient(135deg, #9333ea, #a855f7);
+  --btn-hover: linear-gradient(135deg, #a855f7, #c084fc);
+  --text: #f3f0f8;
+  --muted: #b4a8c8;
+  --info-text: #d8b4fe;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: radial-gradient(circle at top, #24133d 0%, #0d0716 65%, #06030a 100%);
+  color: var(--text);
+}
+main {
+  width: min(920px, 100%);
+  margin: auto;
+  padding: 34px 18px 50px;
+}
+header {
+  text-align: center;
+  padding: 15px 0 25px;
+}
+.logo-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.logo-img {
+  width: 130px;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 3px solid #a855f7;
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+}
+h1 {
+  font-size: clamp(26px, 5.5vw, 40px);
+  margin: 10px 0 6px;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, #ffffff 40%, #d8b4fe 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800;
+}
+header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.5);
+  transition: transform 0.2s, border-color 0.2s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #581c87;
+}
+.num {
+  font-size: 11px;
+  color: #c084fc;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 10px 0 8px;
+  font-weight: 700;
+}
+a.play {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  background: var(--btn-bg);
+  color: #ffffff;
+  font-weight: 800;
+  padding: 13px 16px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.3);
+  transition: all 0.2s;
+}
+a.play:hover {
+  background: var(--btn-hover);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.5);
+}
+a.play:active {
+  transform: scale(.97);
+}
+.info-note {
+  font-size: 12.5px;
+  color: var(--info-text);
+  margin-top: 10px;
+  text-align: center;
+  font-weight: 500;
+  background: rgba(168, 85, 247, 0.08);
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 85, 247, 0.15);
+}
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 32px;
+}
+@media(max-width: 560px){
+  main { padding: 20px 14px 35px; }
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 200px; padding: 18px; }
+  .logo-img { width: 110px; height: 110px; }
+  header { padding-top: 10px; }
+}
+</style>
 </head>
-<body class="p-2 sm:p-3">
+<body>
+<main>
+<header>
+  <div class="logo-container">
+    <!-- Verdiğiniz logo (Aynı klasöre logo.jpg adıyla koyabilirsiniz) -->
+    <img src="logo.jpg" alt="FC AYKIN" class="logo-img">
+  </div>
+  <h1>FC AYKIN OYUN MERKEZİ</h1>
+  <p>Oyununu seç ve hemen oyna.</p>
+</header>
 
-    <!-- Üst Bilgi Paneli -->
-    <div class="w-full max-w-[440px] flex items-center justify-between gap-2 mb-2 px-1">
-        <div class="flex flex-col">
-            <div class="flex items-center gap-1.5">
-                <span class="text-[10px] uppercase tracking-widest text-cyan-300/80 font-semibold">Puan</span>
-                <span id="multiplierBadge" class="font-arcade text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-300 neon-amber transition-transform">1x</span>
-            </div>
-            <span id="scoreDisplay" class="font-arcade text-xl sm:text-2xl font-black text-cyan-300 neon-cyan leading-none mt-0.5">0</span>
-        </div>
-
-        <div class="flex flex-col items-center">
-            <span class="text-[10px] uppercase tracking-widest text-pink-300/80 font-semibold">En Yüksek</span>
-            <span id="highScoreDisplay" class="font-arcade text-lg sm:text-xl font-bold text-pink-400 neon-pink leading-none mt-0.5">0</span>
-        </div>
-
-        <div class="flex items-center gap-2.5">
-            <div class="flex flex-col items-end">
-                <span class="text-[10px] uppercase tracking-widest text-amber-300/80 font-semibold">Can</span>
-                <div id="livesDisplay" class="flex items-center gap-1 mt-1"></div>
-            </div>
-            <button id="soundToggleBtn" title="Sesi Aç/Kapat" class="p-2 rounded-lg control-pill text-cyan-300 hover:bg-cyan-500/20 transition cursor-pointer">
-                <svg id="soundOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                </svg>
-                <svg id="soundOffIcon" class="w-5 h-5 hidden text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
-                </svg>
-            </button>
-        </div>
+<section class="grid">
+  <article class="card">
+    <div>
+      <div class="num">OYUN 01</div>
+      <h2>Belediye Başkanı Simülasyonu</h2>
     </div>
-
-    <!-- Oyun Kabini -->
-    <div id="gameContainer" class="relative w-full max-w-[440px] flex-1 max-h-[720px] min-h-[380px] rounded-2xl cabinet-frame bg-[#0b0b18] flex items-center justify-center overflow-hidden">
-        <canvas id="pinballCanvas"></canvas>
-
-        <!-- Şeffaf Dokunmatik Bölgeler -->
-        <div id="leftTouchZone" class="absolute bottom-0 left-0 w-[44%] h-[44%] z-10 cursor-pointer" title="Sol Kol"></div>
-        <div id="rightTouchZone" class="absolute bottom-0 left-[44%] w-[40%] h-[44%] z-10 cursor-pointer" title="Sağ Kol"></div>
-        <div id="plungerTouchZone" class="absolute bottom-0 right-0 w-[16%] h-[52%] z-10 cursor-pointer" title="Fırlatıcı"></div>
-
-        <!-- Fırlatma İpucu -->
-        <div id="launchHint" class="absolute bottom-[17%] left-[44%] -translate-x-1/2 z-20 pointer-events-none px-3 py-1 rounded-full bg-slate-900/90 border border-amber-400/60 text-amber-300 text-[11px] font-semibold animate-pulse whitespace-nowrap">
-            SPACE / ↓ Basılı Tut ve Bırak
-        </div>
-
-        <!-- Oyun Bitti Ekranı -->
-        <div id="overlayModal" class="hidden absolute inset-0 z-30 bg-[#06060f]/88 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-            <h2 class="font-arcade text-3xl sm:text-4xl font-black text-pink-400 neon-pink mb-2">OYUN BİTTİ</h2>
-            <p class="text-slate-300 text-sm mb-5">Harika bir performans!</p>
-            <div class="bg-slate-900/90 border border-cyan-500/40 rounded-xl p-4 w-full max-w-[240px] mb-6">
-                <div class="text-xs text-cyan-300/80 uppercase tracking-wider">Toplam Puan</div>
-                <div id="finalScoreText" class="font-arcade text-3xl font-bold text-white my-1">0</div>
-                <div id="newRecordBadge" class="hidden text-xs font-bold text-amber-400 mt-1">★ YENİ REKOR! ★</div>
-            </div>
-            <button id="restartBtn" class="arcade-btn font-arcade text-white font-bold px-8 py-3 rounded-xl text-sm tracking-wider cursor-pointer">
-                TEKRAR OYNA
-            </button>
-        </div>
+    <div>
+      <a class="play" href="https://fcaykin.github.io/BelediyeBaskaniSimulasyon/" target="_blank" rel="noopener">OYNA ↗</a>
+      <div class="info-note">ℹ️ Belediye Başkanı Olarak Şehri Yönet</div>
     </div>
+  </article>
 
-    <!-- Alt Dokunmatik Kontrol Butonları -->
-    <div class="w-full max-w-[440px] flex items-center justify-between gap-2 mt-2">
-        <button id="btnLeftFlipper" class="touch-pad flex-1 py-2.5 rounded-xl text-cyan-300 font-arcade text-xs font-bold tracking-wider cursor-pointer">
-            ◀ SOL (A/Z)
-        </button>
-        <button id="btnPlunger" class="touch-pad-pink px-4 py-2.5 rounded-xl text-pink-300 font-arcade text-xs font-bold tracking-wider cursor-pointer">
-            FIRLAT
-        </button>
-        <button id="btnRightFlipper" class="touch-pad flex-1 py-2.5 rounded-xl text-cyan-300 font-arcade text-xs font-bold tracking-wider cursor-pointer">
-            SAĞ (D/M) ▶
-        </button>
+  <article class="card">
+    <div>
+      <div class="num">OYUN 02</div>
+      <h2>Vitamin Bar</h2>
     </div>
-
-    <script>
-        /**
-         * KLASİK RETRO NEON PINBALL
-         * Mantıksal masa boyutu: 440 x 720
-         * Alt adımlı (sub-stepping) 2D fizik motoru ile hassas çarpışma ve gerçekçi flipper açısı.
-         */
-
-        // ==========================================
-        // 1. WEB AUDIO API SES SENTEZLEYİCİ
-        // ==========================================
-        class SoundEngine {
-            constructor() {
-                this.ctx = null;
-                this.enabled = true;
-            }
-
-            init() {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            }
-
-            toggle() {
-                this.enabled = !this.enabled;
-                return this.enabled;
-            }
-
-            playBumper(combo = 1) {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'triangle';
-                const freq = 270 + Math.min(combo, 6) * 45;
-                osc.frequency.setValueAtTime(freq, now);
-                osc.frequency.exponentialRampToValueAtTime(freq * 2.1, now + 0.08);
-                gain.gain.setValueAtTime(0.26, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.15);
-            }
-
-            playSlingshot() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(195, now);
-                osc.frequency.exponentialRampToValueAtTime(420, now + 0.07);
-                gain.gain.setValueAtTime(0.16, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.1);
-            }
-
-            playFlipper() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(135, now);
-                osc.frequency.exponentialRampToValueAtTime(55, now + 0.04);
-                gain.gain.setValueAtTime(0.07, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.055);
-            }
-
-            playLaunch(power) {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(125, now);
-                osc.frequency.exponentialRampToValueAtTime(320 + power * 380, now + 0.18);
-                gain.gain.setValueAtTime(0.22, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.24);
-            }
-
-            playRollover() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(660, now);
-                osc.frequency.setValueAtTime(920, now + 0.05);
-                gain.gain.setValueAtTime(0.14, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.16);
-            }
-
-            playMultiplierUp() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-                    const osc = this.ctx.createOscillator();
-                    const gain = this.ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + i * 0.06);
-                    gain.gain.setValueAtTime(0.15, now + i * 0.06);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.18);
-                    osc.connect(gain);
-                    gain.connect(this.ctx.destination);
-                    osc.start(now + i * 0.06);
-                    osc.stop(now + i * 0.06 + 0.2);
-                });
-            }
-
-            playDrain() {
-                if (!this.enabled || !this.ctx) return;
-                const now = this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(210, now);
-                osc.frequency.exponentialRampToValueAtTime(52, now + 0.45);
-                gain.gain.setValueAtTime(0.18, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.5);
-            }
-        }
-
-        // ==========================================
-        // 2. SABİTLER VE OYUN DURUMU
-        // ==========================================
-        const TABLE_W = 440;
-        const TABLE_H = 720;
-        const GRAVITY = 0.26;
-        const MAX_SPEED = 24;
-        const SUBSTEPS = 8; // Daha pürüzsüz ve hassas flipper teması için 8 alt adım
-        const HIGH_SCORE_KEY = 'retro_pinball_highscore_v3';
-
-        const canvas = document.getElementById('pinballCanvas');
-        const ctx = canvas.getContext('2d');
-        const gameContainer = document.getElementById('gameContainer');
-        const sound = new SoundEngine();
-
-        const scoreDisplay = document.getElementById('scoreDisplay');
-        const multiplierBadge = document.getElementById('multiplierBadge');
-        const highScoreDisplay = document.getElementById('highScoreDisplay');
-        const livesDisplay = document.getElementById('livesDisplay');
-        const overlayModal = document.getElementById('overlayModal');
-        const finalScoreText = document.getElementById('finalScoreText');
-        const newRecordBadge = document.getElementById('newRecordBadge');
-        const launchHint = document.getElementById('launchHint');
-        const restartBtn = document.getElementById('restartBtn');
-        const soundToggleBtn = document.getElementById('soundToggleBtn');
-        const soundOnIcon = document.getElementById('soundOnIcon');
-        const soundOffIcon = document.getElementById('soundOffIcon');
-
-        let score = 0;
-        let multiplier = 1;
-        let highScore = 0;
-        let lives = 3;
-        let gameOver = false;
-        let bumperCombo = 0;
-        let comboTimer = 0;
-
-        // Top (çap = 21px)
-        const ball = {
-            x: 402,
-            y: 625,
-            vx: 0,
-            vy: 0,
-            r: 10.5,
-            trail: [],
-            inLane: true
-        };
-
-        // Fırlatıcı (Plunger)
-        const plunger = {
-            baseY: 645,
-            maxPull: 58,
-            pull: 0,
-            charging: false
-        };
-
-        // Tek yönlü kanal kapısı (oyun alanından sağ kanala geri girişi engeller)
-        const oneWayGate = {
-            x1: 374,
-            y1: 220,
-            x2: 382,
-            y2: 148,
-            openAmount: 0
-        };
-
-        const controls = { left: false, right: false };
-
-        /**
-         * Flipper geometrisi:
-         * Sol uç x ≈ 106 + 72*cos(0.45) ≈ 170.8
-         * Sağ uç x ≈ 286 - 72*cos(0.45) ≈ 221.2
-         * Merkezler arası: 50.4px | Her iki uç yarıçapı: 10px
-         * Net iç boşluk: ~30.4px (~1.45 top çapı) -> Top ortadan gerçekten düşebilir.
-         */
-        const leftFlipper = {
-            x: 106, y: 645, length: 72, radius: 10,
-            restAngle: 0.45, activeAngle: -0.52,
-            angle: 0.45, prevAngle: 0.45, angularVel: 0,
-            side: 'left'
-        };
-
-        const rightFlipper = {
-            x: 286, y: 645, length: 72, radius: 10,
-            restAngle: Math.PI - 0.45, activeAngle: Math.PI + 0.52,
-            angle: Math.PI - 0.45, prevAngle: Math.PI - 0.45, angularVel: 0,
-            side: 'right'
-        };
-
-        // Neon Bumper'lar
-        const bumpers = [
-            { x: 142, y: 205, r: 26, color: '#f472b6', glow: 0, points: 100, label: '100' },
-            { x: 250, y: 205, r: 26, color: '#22d3ee', glow: 0, points: 100, label: '100' },
-            { x: 196, y: 290, r: 29, color: '#facc15', glow: 0, points: 150, label: '150' }
-        ];
-
-        // Üst P-I-N geçiş şeritleri (çarpan artırıcı)
-        const rollovers = [
-            { x: 131, y: 98, r: 13, lit: false, cooldown: 0, label: 'P' },
-            { x: 196, y: 84, r: 13, lit: false, cooldown: 0, label: 'I' },
-            { x: 261, y: 98, r: 13, lit: false, cooldown: 0, label: 'N' }
-        ];
-
-        // Yan Slingshot'lar
-        const slingshots = [
-            { x1: 64, y1: 455, x2: 104, y2: 538, glow: 0, power: 11.2, color: '#f472b6' },
-            { x1: 328, y1: 455, x2: 288, y2: 538, glow: 0, power: 11.2, color: '#22d3ee' }
-        ];
-
-        const walls = [];
-        const floatingTexts = [];
-
-        function buildTableWalls() {
-            walls.length = 0;
-
-            // Üst kemer
-            const archCenterX = 220, archCenterY = 205, archR = 202, steps = 28;
-            for (let i = 0; i < steps; i++) {
-                const a1 = Math.PI + (i / steps) * Math.PI;
-                const a2 = Math.PI + ((i + 1) / steps) * Math.PI;
-                walls.push({
-                    x1: archCenterX + Math.cos(a1) * archR,
-                    y1: archCenterY + Math.sin(a1) * archR,
-                    x2: archCenterX + Math.cos(a2) * archR,
-                    y2: archCenterY + Math.sin(a2) * archR,
-                    restitution: 0.58
-                });
-            }
-
-            // Sol dış duvar ve flipper hunisi
-            walls.push({ x1: 18, y1: 205, x2: 18, y2: 560, restitution: 0.5 });
-            walls.push({ x1: 18, y1: 560, x2: 106, y2: 645, restitution: 0.35 });
-
-            // Sağ dış duvar (fırlatma kanalı)
-            walls.push({ x1: 422, y1: 205, x2: 422, y2: 705, restitution: 0.45 });
-            // Fırlatma kanalı iç duvarı
-            walls.push({ x1: 382, y1: 220, x2: 382, y2: 705, restitution: 0.45 });
-            // Oyun alanı sağ duvarı ve hunisi
-            walls.push({ x1: 374, y1: 220, x2: 374, y2: 560, restitution: 0.5 });
-            walls.push({ x1: 382, y1: 220, x2: 374, y2: 220, restitution: 0.45 });
-            walls.push({ x1: 374, y1: 560, x2: 286, y2: 645, restitution: 0.35 });
-
-            // Slingshot arka duvarları
-            walls.push({ x1: 64, y1: 455, x2: 64, y2: 530, restitution: 0.55 });
-            walls.push({ x1: 64, y1: 530, x2: 104, y2: 538, restitution: 0.55 });
-            walls.push({ x1: 328, y1: 455, x2: 328, y2: 530, restitution: 0.55 });
-            walls.push({ x1: 328, y1: 530, x2: 288, y2: 538, restitution: 0.55 });
-
-            // Üst P-I-N ayırıcıları
-            walls.push({ x1: 163, y1: 72, x2: 163, y2: 118, restitution: 0.65 });
-            walls.push({ x1: 229, y1: 72, x2: 229, y2: 118, restitution: 0.65 });
-
-            // Üst yönlendiriciler
-            walls.push({ x1: 52, y1: 170, x2: 99, y2: 115, restitution: 0.6 });
-            walls.push({ x1: 340, y1: 170, x2: 293, y2: 115, restitution: 0.6 });
-
-            // Kanal tabanı
-            walls.push({ x1: 382, y1: 705, x2: 422, y2: 705, restitution: 0.12 });
-        }
-
-        // ==========================================
-        // 3. YARDIMCI VE UI FONKSİYONLARI
-        // ==========================================
-        function addFloatingText(x, y, text, color = '#facc15') {
-            floatingTexts.push({ x, y, text, color, life: 1.0 });
-        }
-
-        function loadHighScore() {
-            try {
-                const saved = localStorage.getItem(HIGH_SCORE_KEY);
-                highScore = saved ? parseInt(saved, 10) || 0 : 0;
-            } catch (e) {
-                highScore = 0;
-            }
-            highScoreDisplay.textContent = highScore.toLocaleString('tr-TR');
-        }
-
-        function saveHighScore() {
-            if (score > highScore) {
-                highScore = score;
-                highScoreDisplay.textContent = highScore.toLocaleString('tr-TR');
-                try {
-                    localStorage.setItem(HIGH_SCORE_KEY, String(highScore));
-                } catch (e) {}
-                return true;
-            }
-            return false;
-        }
-
-        function updateMultiplierUI() {
-            multiplierBadge.textContent = `${multiplier}x`;
-            multiplierBadge.classList.add('scale-110');
-            setTimeout(() => multiplierBadge.classList.remove('scale-110'), 180);
-        }
-
-        function addScore(basePoints, x, y, color) {
-            const total = basePoints * multiplier;
-            score += total;
-            scoreDisplay.textContent = score.toLocaleString('tr-TR');
-            if (x !== undefined && y !== undefined) {
-                addFloatingText(x, y, `+${total}`, color);
-            }
-            if (score > highScore) {
-                highScore = score;
-                highScoreDisplay.textContent = highScore.toLocaleString('tr-TR');
-            }
-        }
-
-        function updateLivesUI() {
-            livesDisplay.innerHTML = '';
-            for (let i = 0; i < 3; i++) {
-                const dot = document.createElement('span');
-                dot.className = `w-3 h-3 rounded-full inline-block transition-all ${
-                    i < lives
-                        ? 'bg-gradient-to-br from-white via-cyan-200 to-cyan-500 shadow-[0_0_8px_rgba(34,211,238,0.9)]'
-                        : 'bg-slate-700/60 border border-slate-600'
-                }`;
-                livesDisplay.appendChild(dot);
-            }
-        }
-
-        function isBallInPlungerLane() {
-            return ball.x >= 380 && ball.x <= 424 && ball.y >= 195;
-        }
-
-        function resetBall() {
-            ball.x = 402;
-            ball.y = plunger.baseY - ball.r - 2;
-            ball.vx = 0;
-            ball.vy = 0;
-            ball.trail = [];
-            ball.inLane = true;
-            plunger.pull = 0;
-            plunger.charging = false;
-            bumperCombo = 0;
-            launchHint.classList.remove('hidden');
-        }
-
-        function restartGame() {
-            score = 0;
-            multiplier = 1;
-            lives = 3;
-            gameOver = false;
-            scoreDisplay.textContent = '0';
-            updateMultiplierUI();
-            updateLivesUI();
-            rollovers.forEach(r => { r.lit = false; r.cooldown = 0; });
-            overlayModal.classList.add('hidden');
-            resetBall();
-        }
-
-        function resizeCanvas() {
-            const rect = gameContainer.getBoundingClientRect();
-            const scale = Math.min(rect.width / TABLE_W, rect.height / TABLE_H);
-            canvas.width = Math.round(TABLE_W * scale * window.devicePixelRatio);
-            canvas.height = Math.round(TABLE_H * scale * window.devicePixelRatio);
-            canvas.style.width = `${Math.round(TABLE_W * scale)}px`;
-            canvas.style.height = `${Math.round(TABLE_H * scale)}px`;
-            ctx.setTransform(scale * window.devicePixelRatio, 0, 0, scale * window.devicePixelRatio, 0, 0);
-        }
-
-        // ==========================================
-        // 4. FİZİK MOTORU (KRİTİK FLIPPER DÜZELTMESİ)
-        // ==========================================
-        function closestPointOnSegment(px, py, x1, y1, x2, y2) {
-            const dx = x2 - x1;
-            const dy = y2 - y1;
-            const lenSq = dx * dx + dy * dy;
-            if (lenSq === 0) return { x: x1, y: y1 };
-            let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
-            t = Math.max(0, Math.min(1, t));
-            return { x: x1 + t * dx, y: y1 + t * dy };
-        }
-
-        function resolveSegmentCollision(x1, y1, x2, y2, restitution, kick = 0, onHit = null) {
-            const closest = closestPointOnSegment(ball.x, ball.y, x1, y1, x2, y2);
-            const dx = ball.x - closest.x;
-            const dy = ball.y - closest.y;
-            const distSq = dx * dx + dy * dy;
-
-            if (distSq < ball.r * ball.r) {
-                const dist = Math.sqrt(distSq) || 0.0001;
-                const nx = dx / dist;
-                const ny = dy / dist;
-
-                const overlap = ball.r - dist;
-                ball.x += nx * overlap;
-                ball.y += ny * overlap;
-
-                const vn = ball.vx * nx + ball.vy * ny;
-                if (vn < 0) {
-                    ball.vx -= (1 + restitution) * vn * nx;
-                    ball.vy -= (1 + restitution) * vn * ny;
-                    if (kick > 0) {
-                        ball.vx += nx * kick;
-                        ball.vy += ny * kick;
-                    }
-                    if (onHit) onHit();
-                }
-            }
-        }
-
-        /**
-         * FLIPPER ÇARPIŞMASI (Düzeltilmiş):
-         * - Flipper sabit duruyorsa (altta veya üstte) ya da aşağı iniyorsa
-         *   kesinlikle yukarı fırlatma kuvveti uygulanmaz; düşük sekme (0.28) ile top doğal olarak yuvarlanır.
-         * - YALNIZCA flipper aktif olarak yukarı savruluyorsa (isSwingingUp && |angularVel| > 0.05)
-         *   temas noktasının pivota uzaklığı ve açısal hızla orantılı güçlü vuruş impulsu verilir.
-         */
-        function resolveFlipperCollision(f) {
-            const ex = f.x + Math.cos(f.angle) * f.length;
-            const ey = f.y + Math.sin(f.angle) * f.length;
-
-            const closest = closestPointOnSegment(ball.x, ball.y, f.x, f.y, ex, ey);
-            const dx = ball.x - closest.x;
-            const dy = ball.y - closest.y;
-            const distSq = dx * dx + dy * dy;
-            const minDist = ball.r + f.radius;
-
-            if (distSq < minDist * minDist) {
-                const dist = Math.sqrt(distSq) || 0.0001;
-                const nx = dx / dist;
-                const ny = dy / dist;
-
-                // Topu flipper yüzeyinin dışına çıkar (iç içe geçmeyi önle)
-                const overlap = minDist - dist;
-                ball.x += nx * overlap;
-                ball.y += ny * overlap;
-
-                // Flipper'ın temas noktasındaki gerçek çizgisel hızı
-                const rx = closest.x - f.x;
-                const ry = closest.y - f.y;
-                const fvx = -f.angularVel * ry;
-                const fvy = f.angularVel * rx;
-
-                const isSwingingUp = (f.side === 'left' && f.angularVel < -0.05) ||
-                                     (f.side === 'right' && f.angularVel > 0.05);
-
-                if (isSwingingUp && Math.abs(f.angularVel) > 0.05) {
-                    // Sadece yukarı savrulma anında güçlü vuruş uygula
-                    const relVx = ball.vx - fvx;
-                    const relVy = ball.vy - fvy;
-                    const vn = relVx * nx + relVy * ny;
-
-                    if (vn < 0) {
-                        const restitution = 0.55;
-                        ball.vx -= (1 + restitution) * vn * nx;
-                        ball.vy -= (1 + restitution) * vn * ny;
-                    }
-
-                    // Temas noktasının pivota oranı (uca yakın temas daha güçlü vurur)
-                    const leverDist = Math.hypot(rx, ry);
-                    const leverRatio = Math.min(1.0, leverDist / f.length);
-                    const strikeStrength = Math.abs(f.angularVel) * leverRatio * 9.5;
-                    ball.vx += nx * strikeStrength + fvx * 0.28;
-                    ball.vy += ny * strikeStrength + fvy * 0.28;
-                } else {
-                    // Sabit duruyor veya aşağı iniyor: sadece düşük sekme (0.28), ekstra zıplama YOK
-                    const vn = ball.vx * nx + ball.vy * ny;
-                    if (vn < 0) {
-                        const lowRestitution = 0.28;
-                        ball.vx -= (1 + lowRestitution) * vn * nx;
-                        ball.vy -= (1 + lowRestitution) * vn * ny;
-                    }
-                    // Hafif yüzey sürtünmesi ile doğal yuvarlanma
-                    ball.vx *= 0.992;
-                }
-            }
-        }
-
-        function updatePhysics() {
-            if (gameOver) return;
-
-            const currentlyInLane = isBallInPlungerLane();
-            ball.inLane = currentlyInLane;
-            if (currentlyInLane && Math.abs(ball.vy) < 2.2) {
-                launchHint.classList.remove('hidden');
-            } else if (!currentlyInLane) {
-                launchHint.classList.add('hidden');
-            }
-
-            if (plunger.charging && ball.inLane) {
-                plunger.pull = Math.min(plunger.maxPull, plunger.pull + 1.9);
-            }
-
-            if (comboTimer > 0) {
-                comboTimer--;
-                if (comboTimer === 0) bumperCombo = 0;
-            }
-            if (oneWayGate.openAmount > 0) {
-                oneWayGate.openAmount = Math.max(0, oneWayGate.openAmount - 0.08);
-            }
-            bumpers.forEach(b => { if (b.glow > 0) b.glow = Math.max(0, b.glow - 0.06); });
-            slingshots.forEach(s => { if (s.glow > 0) s.glow = Math.max(0, s.glow - 0.07); });
-            rollovers.forEach(r => { if (r.cooldown > 0) r.cooldown--; });
-
-            const dt = 1 / SUBSTEPS;
-
-            for (let step = 0; step < SUBSTEPS; step++) {
-                // Gerçek zamanlı açısal hız hesabı: angularVel = (angle - prevAngle) / dt
-                [leftFlipper, rightFlipper].forEach(f => {
-                    f.prevAngle = f.angle;
-                    const target = (f.side === 'left' ? controls.left : controls.right)
-                        ? f.activeAngle
-                        : f.restAngle;
-                    const diff = target - f.angle;
-                    const maxStep = (f.side === 'left' ? controls.left : controls.right) ? 0.24 : 0.14;
-
-                    if (Math.abs(diff) <= maxStep) {
-                        f.angle = target;
-                    } else {
-                        f.angle += Math.sign(diff) * maxStep;
-                    }
-
-                    // Gerçekçi açısal hız (kare başına radyan -> alt adımda tam sıfırlanır)
-                    f.angularVel = (f.angle - f.prevAngle) / dt;
-                });
-
-                // Yerçekimi ve hava direnci
-                ball.vy += GRAVITY * dt;
-                ball.vx *= Math.pow(0.9992, dt);
-                ball.vy *= Math.pow(0.9992, dt);
-
-                const speed = Math.hypot(ball.vx, ball.vy);
-                if (speed > MAX_SPEED) {
-                    ball.vx = (ball.vx / speed) * MAX_SPEED;
-                    ball.vy = (ball.vy / speed) * MAX_SPEED;
-                }
-
-                ball.x += ball.vx * dt;
-                ball.y += ball.vy * dt;
-
-                // Plunger tabanı üzerinde tutma
-                const plungerTopY = plunger.baseY + plunger.pull;
-                if (ball.x > 382 && ball.x < 422 && ball.y + ball.r > plungerTopY && ball.y < 706) {
-                    ball.y = plungerTopY - ball.r;
-                    if (ball.vy > 0) ball.vy *= -0.12;
-                }
-
-                // Tek yönlü kanal kapısı
-                if (!ball.inLane && ball.vx > 0 && ball.x + ball.r > oneWayGate.x1 && ball.y > oneWayGate.y2 && ball.y < oneWayGate.y1) {
-                    resolveSegmentCollision(oneWayGate.x1, oneWayGate.y1, oneWayGate.x2, oneWayGate.y2, 0.5);
-                } else if (ball.inLane && ball.y < 230 && ball.vy < 0) {
-                    oneWayGate.openAmount = 1.0;
-                }
-
-                // Duvarlar
-                for (let i = 0; i < walls.length; i++) {
-                    const w = walls[i];
-                    resolveSegmentCollision(w.x1, w.y1, w.x2, w.y2, w.restitution);
-                }
-
-                // Slingshot'lar
-                for (let i = 0; i < slingshots.length; i++) {
-                    const s = slingshots[i];
-                    resolveSegmentCollision(s.x1, s.y1, s.x2, s.y2, 0.8, s.power, () => {
-                        s.glow = 1.0;
-                        sound.playSlingshot();
-                        addScore(50, (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2 - 12, s.color);
-                    });
-                }
-
-                // Bumper'lar
-                for (let i = 0; i < bumpers.length; i++) {
-                    const b = bumpers[i];
-                    const dx = ball.x - b.x;
-                    const dy = ball.y - b.y;
-                    const distSq = dx * dx + dy * dy;
-                    const minDist = ball.r + b.r;
-                    if (distSq < minDist * minDist) {
-                        const dist = Math.sqrt(distSq) || 0.0001;
-                        const nx = dx / dist;
-                        const ny = dy / dist;
-                        ball.x = b.x + nx * minDist;
-                        ball.y = b.y + ny * minDist;
-
-                        const kickSpeed = 11.2;
-                        ball.vx = nx * kickSpeed;
-                        ball.vy = ny * kickSpeed;
-
-                        b.glow = 1.0;
-                        bumperCombo++;
-                        comboTimer = 90;
-                        sound.playBumper(bumperCombo);
-                        addScore(b.points, b.x, b.y - b.r - 6, b.color);
-                    }
-                }
-
-                // Flipper çarpışmaları
-                resolveFlipperCollision(leftFlipper);
-                resolveFlipperCollision(rightFlipper);
-            }
-
-            // Üst P-I-N geçiş şeritleri
-            rollovers.forEach(r => {
-                if (r.cooldown === 0) {
-                    const dist = Math.hypot(ball.x - r.x, ball.y - r.y);
-                    if (dist < ball.r + r.r) {
-                        r.cooldown = 35;
-                        r.lit = true;
-                        sound.playRollover();
-                        addScore(75, r.x, r.y - 16, '#38bdf8');
-
-                        if (rollovers.every(item => item.lit)) {
-                            multiplier = Math.min(8, multiplier + 1);
-                            updateMultiplierUI();
-                            sound.playMultiplierUp();
-                            addFloatingText(196, 138, `${multiplier}x ÇARPAN!`, '#facc15');
-                            addScore(500, 196, 158, '#facc15');
-                            setTimeout(() => rollovers.forEach(item => { item.lit = false; }), 400);
-                        }
-                    }
-                }
-            });
-
-            // Top izi
-            ball.trail.push({ x: ball.x, y: ball.y });
-            if (ball.trail.length > 10) ball.trail.shift();
-
-            // Uçan puanlar
-            for (let i = floatingTexts.length - 1; i >= 0; i--) {
-                floatingTexts[i].y -= 0.9;
-                floatingTexts[i].life -= 0.025;
-                if (floatingTexts[i].life <= 0) floatingTexts.splice(i, 1);
-            }
-
-            // Top kaybı (Drain)
-            if (ball.y > TABLE_H + 25) {
-                sound.playDrain();
-                lives--;
-                updateLivesUI();
-                if (lives <= 0) {
-                    gameOver = true;
-                    const isNewRecord = saveHighScore();
-                    finalScoreText.textContent = score.toLocaleString('tr-TR');
-                    newRecordBadge.classList.toggle('hidden', !(isNewRecord && score > 0));
-                    overlayModal.classList.remove('hidden');
-                } else {
-                    multiplier = 1;
-                    updateMultiplierUI();
-                    resetBall();
-                }
-            }
-        }
-
-        function releasePlunger() {
-            if (!plunger.charging) return;
-            plunger.charging = false;
-            if (isBallInPlungerLane()) {
-                const powerRatio = Math.max(0.45, plunger.pull / plunger.maxPull);
-                ball.vy = -(13.5 + powerRatio * 10.0 + (Math.random() - 0.5) * 0.5);
-                ball.vx = (Math.random() - 0.5) * 0.3;
-                sound.playLaunch(powerRatio);
-            }
-            plunger.pull = 0;
-        }
-
-        // ==========================================
-        // 5. ÇİZİM (RENDER)
-        // ==========================================
-        function draw() {
-            ctx.clearRect(0, 0, TABLE_W, TABLE_H);
-
-            const bgGrad = ctx.createRadialGradient(196, 260, 40, 196, 360, 460);
-            bgGrad.addColorStop(0, '#181833');
-            bgGrad.addColorStop(1, '#090915');
-            ctx.fillStyle = bgGrad;
-            ctx.fillRect(0, 0, TABLE_W, TABLE_H);
-
-            // Dekoratif daireler
-            ctx.save();
-            ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(196, 240, 125, 0, Math.PI * 2); ctx.stroke();
-            ctx.beginPath(); ctx.arc(196, 240, 75, 0, Math.PI * 2); ctx.stroke();
-            ctx.restore();
-
-            // P-I-N geçiş ışıkları
-            rollovers.forEach(r => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
-                ctx.fillStyle = r.lit ? '#38bdf8' : '#1e293b';
-                if (r.lit) { ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16; }
-                ctx.fill();
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = r.lit ? '#e0f2fe' : '#475569';
-                ctx.stroke();
-                ctx.fillStyle = r.lit ? '#0f172a' : '#94a3b8';
-                ctx.font = 'bold 12px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(r.label, r.x, r.y + 1);
-                ctx.restore();
-            });
-
-            // Duvarlar
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.lineWidth = 5;
-            ctx.strokeStyle = '#22d3ee';
-            ctx.shadowColor = '#0891b2';
-            ctx.shadowBlur = 8;
-            ctx.beginPath();
-            walls.forEach(w => { ctx.moveTo(w.x1, w.y1); ctx.lineTo(w.x2, w.y2); });
-            ctx.stroke();
-            ctx.restore();
-
-            // Tek yönlü kapı
-            ctx.save();
-            ctx.strokeStyle = oneWayGate.openAmount > 0 ? '#facc15' : 'rgba(250, 204, 21, 0.48)';
-            ctx.lineWidth = 3;
-            ctx.setLineDash([5, 4]);
-            ctx.beginPath();
-            ctx.moveTo(oneWayGate.x1, oneWayGate.y1);
-            ctx.lineTo(oneWayGate.x2 - oneWayGate.openAmount * 14, oneWayGate.y2);
-            ctx.stroke();
-            ctx.restore();
-
-            // Slingshot'lar
-            slingshots.forEach(s => {
-                ctx.save();
-                ctx.beginPath();
-                ctx.moveTo(s.x1, s.y1);
-                ctx.lineTo(s.x2, s.y2);
-                ctx.lineTo(s.x1 < 200 ? 64 : 328, 530);
-                ctx.closePath();
-                ctx.fillStyle = s.glow > 0 ? s.color : 'rgba(30, 41, 59, 0.85)';
-                ctx.fill();
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = s.color;
-                ctx.shadowColor = s.color;
-                ctx.shadowBlur = s.glow > 0 ? 22 : 8;
-                ctx.stroke();
-                ctx.restore();
-            });
-
-            // Bumper'lar
-            bumpers.forEach(b => {
-                ctx.save();
-                const sc = 1 + b.glow * 0.14;
-                ctx.translate(b.x, b.y);
-                ctx.scale(sc, sc);
-                ctx.beginPath();
-                ctx.arc(0, 0, b.r, 0, Math.PI * 2);
-                ctx.fillStyle = b.glow > 0.2 ? b.color : '#1e1b4b';
-                ctx.shadowColor = b.color;
-                ctx.shadowBlur = b.glow > 0 ? 28 : 10;
-                ctx.fill();
-                ctx.lineWidth = 4;
-                ctx.strokeStyle = b.color;
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.arc(0, 0, b.r * 0.62, 0, Math.PI * 2);
-                ctx.fillStyle = b.glow > 0.2 ? '#ffffff' : b.color;
-                ctx.fill();
-
-                ctx.fillStyle = '#0f172a';
-                ctx.font = 'bold 11px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(b.label, 0, 1);
-                ctx.restore();
-            });
-
-            // Fırlatıcı yay (Plunger)
-            ctx.save();
-            const pTop = plunger.baseY + plunger.pull;
-            const springBottom = 702;
-            const coils = 7;
-            ctx.strokeStyle = '#facc15';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            for (let i = 0; i <= coils; i++) {
-                const y = pTop + 8 + ((springBottom - (pTop + 8)) * i) / coils;
-                const x = i % 2 === 0 ? 390 : 414;
-                if (i === 0) ctx.moveTo(402, y);
-                else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
-            ctx.fillStyle = '#ec4899';
-            ctx.shadowColor = '#ec4899';
-            ctx.shadowBlur = 10;
-            ctx.fillRect(387, pTop, 30, 10);
-            ctx.restore();
-
-            // Flipper'lar
-            [leftFlipper, rightFlipper].forEach(f => {
-                const ex = f.x + Math.cos(f.angle) * f.length;
-                const ey = f.y + Math.sin(f.angle) * f.length;
-                ctx.save();
-                ctx.lineCap = 'round';
-                ctx.lineWidth = f.radius * 2;
-                ctx.strokeStyle = '#f8fafc';
-                ctx.shadowColor = '#22d3ee';
-                ctx.shadowBlur = 12;
-                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(ex, ey); ctx.stroke();
-
-                ctx.lineWidth = f.radius * 0.9;
-                ctx.strokeStyle = '#22d3ee';
-                ctx.shadowBlur = 0;
-                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(ex, ey); ctx.stroke();
-
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath(); ctx.arc(f.x, f.y, 4.5, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            });
-
-            // Top izi
-            for (let i = 0; i < ball.trail.length; i++) {
-                const pt = ball.trail[i];
-                const alpha = (i / ball.trail.length) * 0.3;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, ball.r * (0.4 + (i / ball.trail.length) * 0.5), 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(34, 211, 238, ${alpha})`;
-                ctx.fill();
-            }
-
-            // Metalik top
-            ctx.save();
-            const ballGrad = ctx.createRadialGradient(ball.x - 3.5, ball.y - 3.5, 1.5, ball.x, ball.y, ball.r);
-            ballGrad.addColorStop(0, '#ffffff');
-            ballGrad.addColorStop(0.45, '#e2e8f0');
-            ballGrad.addColorStop(1, '#64748b');
-            ctx.beginPath();
-            ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-            ctx.fillStyle = ballGrad;
-            ctx.shadowColor = '#ffffff';
-            ctx.shadowBlur = 10;
-            ctx.fill();
-            ctx.restore();
-
-            // Uçan puan efektleri
-            floatingTexts.forEach(ft => {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, ft.life);
-                ctx.font = 'bold 14px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillStyle = ft.color;
-                ctx.fillText(ft.text, ft.x, ft.y);
-                ctx.restore();
-            });
-        }
-
-        function gameLoop() {
-            updatePhysics();
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
-
-        // ==========================================
-        // 6. KONTROLLER
-        // ==========================================
-        function setLeftFlipper(active) {
-            if (active && !controls.left) { sound.init(); sound.playFlipper(); }
-            controls.left = active;
-            document.getElementById('btnLeftFlipper').classList.toggle('active', active);
-        }
-
-        function setRightFlipper(active) {
-            if (active && !controls.right) { sound.init(); sound.playFlipper(); }
-            controls.right = active;
-            document.getElementById('btnRightFlipper').classList.toggle('active', active);
-        }
-
-        function startPlunger() {
-            sound.init();
-            plunger.charging = true;
-            document.getElementById('btnPlunger').classList.add('active');
-        }
-
-        function stopPlunger() {
-            releasePlunger();
-            document.getElementById('btnPlunger').classList.remove('active');
-        }
-
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
-            const c = e.code;
-            if (c === 'ArrowLeft' || c === 'KeyA' || c === 'KeyZ') { e.preventDefault(); setLeftFlipper(true); }
-            else if (c === 'ArrowRight' || c === 'KeyD' || c === 'KeyM') { e.preventDefault(); setRightFlipper(true); }
-            else if (c === 'Space' || c === 'ArrowDown') { e.preventDefault(); startPlunger(); }
-        });
-
-        window.addEventListener('keyup', (e) => {
-            const c = e.code;
-            if (c === 'ArrowLeft' || c === 'KeyA' || c === 'KeyZ') setLeftFlipper(false);
-            else if (c === 'ArrowRight' || c === 'KeyD' || c === 'KeyM') setRightFlipper(false);
-            else if (c === 'Space' || c === 'ArrowDown') stopPlunger();
-        });
-
-        function bindPress(el, onDown, onUp) {
-            el.addEventListener('pointerdown', (e) => { e.preventDefault(); onDown(); });
-            el.addEventListener('pointerup', (e) => { e.preventDefault(); onUp(); });
-            el.addEventListener('pointerleave', () => onUp());
-            el.addEventListener('pointercancel', () => onUp());
-        }
-
-        bindPress(document.getElementById('leftTouchZone'), () => setLeftFlipper(true), () => setLeftFlipper(false));
-        bindPress(document.getElementById('rightTouchZone'), () => setRightFlipper(true), () => setRightFlipper(false));
-        bindPress(document.getElementById('plungerTouchZone'), startPlunger, stopPlunger);
-
-        bindPress(document.getElementById('btnLeftFlipper'), () => setLeftFlipper(true), () => setLeftFlipper(false));
-        bindPress(document.getElementById('btnRightFlipper'), () => setRightFlipper(true), () => setRightFlipper(false));
-        bindPress(document.getElementById('btnPlunger'), startPlunger, stopPlunger);
-
-        restartBtn.addEventListener('click', () => { sound.init(); restartGame(); });
-        soundToggleBtn.addEventListener('click', () => {
-            sound.init();
-            const isOn = sound.toggle();
-            soundOnIcon.classList.toggle('hidden', !isOn);
-            soundOffIcon.classList.toggle('hidden', isOn);
-        });
-
-        window.addEventListener('resize', resizeCanvas);
-
-        window.onload = () => {
-            buildTableWalls();
-            loadHighScore();
-            updateLivesUI();
-            updateMultiplierUI();
-            resizeCanvas();
-            resetBall();
-            requestAnimationFrame(gameLoop);
-        };
-    </script>
+    <div>
+      <a class="play" href="https://fcaykin.github.io/VitaminBar/" target="_blank" rel="noopener">OYNA ↗</a>
+      <div class="info-note">ℹ️ Meyveleri Ağaçtan Topla ve Meyve Suyu Yaparak Sat</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="num">OYUN 03</div>
+      <h2>Süpermarket Simülasyonu</h2>
+    </div>
+    <div>
+      <a class="play" href="https://fcaykin.github.io/SUPERMARKETSIMULATR/" target="_blank" rel="noopener">OYNA ↗</a>
+      <div class="info-note">ℹ️ Kendi Adınla Süpermarketini Aç</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="num">OYUN 04</div>
+      <h2>Ekskavatör</h2>
+    </div>
+    <div>
+      <a class="play" href="https://fcaykin.github.io/Ekskavalator/" target="_blank" rel="noopener">OYNA ↗</a>
+      <div class="info-note">ℹ️ Ekskavatör Sürerek Kır Parçala Yık</div>
+    </div>
+  </article>
+
+  <article class="card">
+    <div>
+      <div class="num">OYUN 05</div>
+      <h2>Retro Pinball</h2>
+    </div>
+    <div>
+      <a class="play" href="https://fcaykin.github.io/RetroPinball/" target="_blank" rel="noopener">OYNA ↗</a>
+      <div class="info-note">ℹ️ Klasik Pinball Keyfi</div>
+    </div>
+  </article>
+</section>
+
+<footer>© FC AYKIN · İyi eğlenceler!</footer>
+</main>
 </body>
 </html>
