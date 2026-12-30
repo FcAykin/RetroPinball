@@ -324,6 +324,7 @@
         const MAX_SPEED = 24;
         const SUBSTEPS = 8; // Daha pürüzsüz ve hassas flipper teması için 8 alt adım
         const HIGH_SCORE_KEY = 'retro_pinball_highscore_v3';
+        const SAVE_STATE_KEY = 'retro_pinball_save_v1';
 
         const canvas = document.getElementById('pinballCanvas');
         const ctx = canvas.getContext('2d');
@@ -389,14 +390,14 @@
          * Net iç boşluk: ~30.4px (~1.45 top çapı) -> Top ortadan gerçekten düşebilir.
          */
         const leftFlipper = {
-            x: 106, y: 645, length: 72, radius: 10,
+            x: 106, y: 645, length: 72, radius: 7.5, rBase: 7.5, rTip: 4.2,
             restAngle: 0.45, activeAngle: -0.52,
             angle: 0.45, prevAngle: 0.45, angularVel: 0,
             side: 'left'
         };
 
         const rightFlipper = {
-            x: 286, y: 645, length: 72, radius: 10,
+            x: 286, y: 645, length: 72, radius: 7.5, rBase: 7.5, rTip: 4.2,
             restAngle: Math.PI - 0.45, activeAngle: Math.PI + 0.52,
             angle: Math.PI - 0.45, prevAngle: Math.PI - 0.45, angularVel: 0,
             side: 'right'
@@ -502,6 +503,69 @@
             return false;
         }
 
+        function clearSavedGame() {
+            try {
+                localStorage.removeItem(SAVE_STATE_KEY);
+            } catch (e) {}
+        }
+
+        function saveGameState() {
+            if (gameOver || lives <= 0) {
+                clearSavedGame();
+                return;
+            }
+            try {
+                const payload = {
+                    score,
+                    multiplier,
+                    lives,
+                    bumperCombo,
+                    rolloversLit: rollovers.map(r => Boolean(r.lit)),
+                    ball: {
+                        x: ball.x,
+                        y: ball.y,
+                        vx: ball.vx,
+                        vy: ball.vy,
+                        inLane: Boolean(ball.inLane)
+                    }
+                };
+                localStorage.setItem(SAVE_STATE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadGameState() {
+            try {
+                const raw = localStorage.getItem(SAVE_STATE_KEY);
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data || typeof data.lives !== 'number' || data.lives <= 0) return false;
+                score = typeof data.score === 'number' ? data.score : 0;
+                multiplier = typeof data.multiplier === 'number' ? Math.max(1, Math.min(8, data.multiplier)) : 1;
+                lives = Math.max(1, Math.min(3, data.lives));
+                bumperCombo = typeof data.bumperCombo === 'number' ? data.bumperCombo : 0;
+                if (Array.isArray(data.rolloversLit)) {
+                    rollovers.forEach((r, idx) => { r.lit = Boolean(data.rolloversLit[idx]); });
+                }
+                if (data.ball && typeof data.ball.x === 'number' && typeof data.ball.y === 'number') {
+                    ball.x = data.ball.x;
+                    ball.y = data.ball.y;
+                    ball.vx = typeof data.ball.vx === 'number' ? data.ball.vx : 0;
+                    ball.vy = typeof data.ball.vy === 'number' ? data.ball.vy : 0;
+                    ball.inLane = Boolean(data.ball.inLane);
+                    ball.trail = [];
+                }
+                scoreDisplay.textContent = score.toLocaleString('tr-TR');
+                updateMultiplierUI();
+                updateLivesUI();
+                if (!isBallInPlungerLane()) {
+                    launchHint.classList.add('hidden');
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
         function updateMultiplierUI() {
             multiplierBadge.textContent = `${multiplier}x`;
             multiplierBadge.classList.add('scale-110');
@@ -560,8 +624,10 @@
             updateMultiplierUI();
             updateLivesUI();
             rollovers.forEach(r => { r.lit = false; r.cooldown = 0; });
+            clearSavedGame();
             overlayModal.classList.add('hidden');
             resetBall();
+            saveGameState();
         }
 
         function resizeCanvas() {
@@ -581,10 +647,10 @@
             const dx = x2 - x1;
             const dy = y2 - y1;
             const lenSq = dx * dx + dy * dy;
-            if (lenSq === 0) return { x: x1, y: y1 };
+            if (lenSq === 0) return { x: x1, y: y1, t: 0 };
             let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
             t = Math.max(0, Math.min(1, t));
-            return { x: x1 + t * dx, y: y1 + t * dy };
+            return { x: x1 + t * dx, y: y1 + t * dy, t };
         }
 
         function resolveSegmentCollision(x1, y1, x2, y2, restitution, kick = 0, onHit = null) {
@@ -630,7 +696,10 @@
             const dx = ball.x - closest.x;
             const dy = ball.y - closest.y;
             const distSq = dx * dx + dy * dy;
-            const minDist = ball.r + f.radius;
+            const rBase = f.rBase ?? f.radius;
+            const rTip = f.rTip ?? f.radius;
+            const localRadius = rBase + (rTip - rBase) * closest.t;
+            const minDist = ball.r + localRadius;
 
             if (distSq < minDist * minDist) {
                 const dist = Math.sqrt(distSq) || 0.0001;
@@ -846,6 +915,7 @@
                 updateLivesUI();
                 if (lives <= 0) {
                     gameOver = true;
+                    clearSavedGame();
                     const isNewRecord = saveHighScore();
                     finalScoreText.textContent = score.toLocaleString('tr-TR');
                     newRecordBadge.classList.toggle('hidden', !(isNewRecord && score > 0));
@@ -854,6 +924,7 @@
                     multiplier = 1;
                     updateMultiplierUI();
                     resetBall();
+                    saveGameState();
                 }
             }
         }
@@ -1000,25 +1071,56 @@
             ctx.fillRect(387, pTop, 30, 10);
             ctx.restore();
 
-            // Flipper'lar
+            // Estetik Gümüş Flipper'lar (ince pivot + sivrilen uç, takılma önleyici)
             [leftFlipper, rightFlipper].forEach(f => {
-                const ex = f.x + Math.cos(f.angle) * f.length;
-                const ey = f.y + Math.sin(f.angle) * f.length;
+                const rBase = f.rBase ?? f.radius;
+                const rTip = f.rTip ?? f.radius;
                 ctx.save();
-                ctx.lineCap = 'round';
-                ctx.lineWidth = f.radius * 2;
-                ctx.strokeStyle = '#f8fafc';
-                ctx.shadowColor = '#22d3ee';
-                ctx.shadowBlur = 12;
-                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(ex, ey); ctx.stroke();
+                ctx.translate(f.x, f.y);
+                ctx.rotate(f.angle);
 
-                ctx.lineWidth = f.radius * 0.9;
-                ctx.strokeStyle = '#22d3ee';
+                ctx.shadowColor = 'rgba(226, 232, 240, 0.45)';
+                ctx.shadowBlur = 10;
+
+                const silverGrad = ctx.createLinearGradient(0, -rBase, 0, rBase);
+                silverGrad.addColorStop(0, '#ffffff');
+                silverGrad.addColorStop(0.28, '#cbd5e1');
+                silverGrad.addColorStop(0.58, '#94a3b8');
+                silverGrad.addColorStop(0.86, '#e2e8f0');
+                silverGrad.addColorStop(1, '#475569');
+
+                ctx.beginPath();
+                ctx.arc(0, 0, rBase, Math.PI * 0.5, Math.PI * 1.5);
+                ctx.lineTo(f.length, -rTip);
+                ctx.arc(f.length, 0, rTip, -Math.PI * 0.5, Math.PI * 0.5);
+                ctx.closePath();
+
+                ctx.fillStyle = silverGrad;
+                ctx.fill();
+
                 ctx.shadowBlur = 0;
-                ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(ex, ey); ctx.stroke();
+                ctx.lineWidth = 1.25;
+                ctx.strokeStyle = '#f8fafc';
+                ctx.stroke();
 
-                ctx.fillStyle = '#0f172a';
-                ctx.beginPath(); ctx.arc(f.x, f.y, 4.5, 0, Math.PI * 2); ctx.fill();
+                // Metalik üst yansıma çizgisi
+                ctx.beginPath();
+                ctx.moveTo(4, -rBase * 0.35);
+                ctx.lineTo(f.length - 3, -rTip * 0.35);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // İnce gömme pivot vidası (top takılmasını azaltır)
+                ctx.beginPath();
+                ctx.arc(0, 0, rBase * 0.44, 0, Math.PI * 2);
+                ctx.fillStyle = '#334155';
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(0, 0, rBase * 0.22, 0, Math.PI * 2);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.fill();
+
                 ctx.restore();
             });
 
@@ -1130,13 +1232,21 @@
 
         window.addEventListener('resize', resizeCanvas);
 
+        window.addEventListener('beforeunload', saveGameState);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) saveGameState();
+        });
+
         window.onload = () => {
             buildTableWalls();
             loadHighScore();
             updateLivesUI();
             updateMultiplierUI();
             resizeCanvas();
-            resetBall();
+            if (!loadGameState()) {
+                resetBall();
+                saveGameState();
+            }
             requestAnimationFrame(gameLoop);
         };
     </script>
