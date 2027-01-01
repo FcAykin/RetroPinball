@@ -423,6 +423,10 @@
             { x1: 328, y1: 455, x2: 288, y2: 538, glow: 0, power: 11.2, color: '#22d3ee' }
         ];
 
+        // Kara delik topu yutup fırlatır; UFO sağa sola gezer
+        const hole = { x: 196, y: 435, r: 14, hold: 0, cool: 0 };
+        const ufo = { x: 196, y: 355, r: 14, t: 0, glow: 0 };
+
         const walls = [];
         const floatingTexts = [];
 
@@ -624,6 +628,7 @@
             updateMultiplierUI();
             updateLivesUI();
             rollovers.forEach(r => { r.lit = false; r.cooldown = 0; });
+            hole.hold = hole.cool = 0;
             clearSavedGame();
             overlayModal.classList.add('hidden');
             resetBall();
@@ -727,7 +732,7 @@
                     const vn = relVx * nx + relVy * ny;
 
                     if (vn < 0) {
-                        const restitution = 0.55;
+                        const restitution = 0.3;
                         ball.vx -= (1 + restitution) * vn * nx;
                         ball.vy -= (1 + restitution) * vn * ny;
                     }
@@ -736,8 +741,8 @@
                     const leverDist = Math.hypot(rx, ry);
                     const leverRatio = Math.min(1.0, leverDist / f.length);
                     const strikeStrength = Math.abs(f.angularVel) * leverRatio * 9.5;
-                    ball.vx += nx * strikeStrength + fvx * 0.28;
-                    ball.vy += ny * strikeStrength + fvy * 0.28;
+                    ball.vx += nx * strikeStrength;
+                    ball.vy += ny * strikeStrength;
                 } else {
                     // Sabit duruyor veya aşağı iniyor: sadece düşük sekme (0.28), ekstra zıplama YOK
                     const vn = ball.vx * nx + ball.vy * ny;
@@ -789,11 +794,12 @@
                         : f.restAngle;
                     const diff = target - f.angle;
                     const maxStep = (f.side === 'left' ? controls.left : controls.right) ? 0.24 : 0.14;
+                    const stepSize = maxStep / SUBSTEPS; // dönüş kare başınadır
 
-                    if (Math.abs(diff) <= maxStep) {
+                    if (Math.abs(diff) <= stepSize) {
                         f.angle = target;
                     } else {
-                        f.angle += Math.sign(diff) * maxStep;
+                        f.angle += Math.sign(diff) * stepSize;
                     }
 
                     // Gerçekçi açısal hız (kare başına radyan -> alt adımda tam sıfırlanır)
@@ -870,6 +876,23 @@
                     }
                 }
 
+                // UFO
+                {
+                    const dx = ball.x - ufo.x, dy = ball.y - ufo.y;
+                    const d = Math.hypot(dx, dy) || 0.0001, min = ball.r + ufo.r;
+                    if (d < min) {
+                        ball.x = ufo.x + dx / d * min;
+                        ball.y = ufo.y + dy / d * min;
+                        ball.vx = dx / d * 10;
+                        ball.vy = dy / d * 10;
+                        if (ufo.glow < 0.5) {
+                            sound.playSlingshot();
+                            addScore(300, ufo.x, ufo.y - 22, '#a3e635');
+                        }
+                        ufo.glow = 1;
+                    }
+                }
+
                 // Flipper çarpışmaları
                 resolveFlipperCollision(leftFlipper);
                 resolveFlipperCollision(rightFlipper);
@@ -898,6 +921,27 @@
             });
 
             // Top izi
+            ufo.t += 0.025;
+            ufo.x = 196 + Math.sin(ufo.t) * 110;
+            ufo.glow = Math.max(0, ufo.glow - 0.05);
+            if (hole.cool > 0) hole.cool--;
+            if (hole.hold === 0 && hole.cool === 0 && Math.hypot(ball.x - hole.x, ball.y - hole.y) < hole.r + 4) {
+                hole.hold = 60;
+                sound.playMultiplierUp();
+                addScore(750, hole.x, hole.y - 24, '#c084fc');
+            }
+            if (hole.hold > 0) {
+                ball.x = hole.x;
+                ball.y = hole.y;
+                ball.vx = ball.vy = 0;
+                if (--hole.hold === 0) {
+                    const a = -Math.PI / 2 + (Math.random() - 0.5) * 1.6;
+                    ball.vx = Math.cos(a) * 13;
+                    ball.vy = Math.sin(a) * 13;
+                    hole.cool = 45;
+                }
+            }
+
             ball.trail.push({ x: ball.x, y: ball.y });
             if (ball.trail.length > 10) ball.trail.shift();
 
@@ -959,6 +1003,17 @@
             ctx.lineWidth = 2;
             ctx.beginPath(); ctx.arc(196, 240, 125, 0, Math.PI * 2); ctx.stroke();
             ctx.beginPath(); ctx.arc(196, 240, 75, 0, Math.PI * 2); ctx.stroke();
+            ctx.restore();
+
+            // Kara delik ve UFO
+            ctx.save();
+            ctx.lineWidth = 3;
+            ctx.fillStyle = '#000';
+            ctx.strokeStyle = '#c084fc';
+            ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r + 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = ufo.glow > 0 ? '#ffffff' : '#a3e635';
+            ctx.beginPath(); ctx.ellipse(ufo.x, ufo.y + 3, ufo.r + 4, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ufo.x, ufo.y - 1, 7, Math.PI, 0); ctx.fill();
             ctx.restore();
 
             // P-I-N geçiş ışıkları
@@ -1160,8 +1215,21 @@
             });
         }
 
-        function gameLoop() {
-            updatePhysics();
+        // Fizik, ekran yenileme hızından bağımsız olarak saniyede 60 adım çalışır
+        const STEP_MS = 1000 / 60;
+        let lastTime = null;
+        let accumulator = 0;
+
+        function gameLoop(now) {
+            if (lastTime === null) lastTime = now - STEP_MS;
+            // Sekme arka plandayken biriken süreyi sınırla
+            accumulator += Math.min(now - lastTime, 100);
+            lastTime = now;
+            // 1 ms tolerans: 60 Hz ekranlarda kare atlamayı önler
+            while (accumulator >= STEP_MS - 1) {
+                updatePhysics();
+                accumulator -= STEP_MS;
+            }
             draw();
             requestAnimationFrame(gameLoop);
         }
